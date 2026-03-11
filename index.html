@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Event Management</title>
+
+<style>
+body{
+  margin:0;
+  font-family: Georgia, serif;
+  background:#f7f4ef;
+  color:#2b2b2b;
+}
+
+/* ===== Header ===== */
+header{
+  background:#1f3a5f;
+  color:white;
+  padding:20px 8%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+.header-left{ display:flex; flex-direction:column; gap:6px; }
+header h1{ margin:0; }
+#countdown{ color:#ffd166; font-weight:bold; }
+
+.primary-btn{
+  background:#c9a227;
+  border:none;
+  padding:12px 20px;
+  color:white;
+  font-weight:bold;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+/* ===== Hero ===== */
+.hero{
+  height:70vh;
+  background:linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+  url('https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2070');
+  background-size:cover;
+  background-position:center;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  color:white;
+}
+.hero h2{ font-size:42px; animation:fade 1.5s ease; }
+.hero p{ animation:fade 2.5s ease; }
+@keyframes fade{
+  from{opacity:0; transform:translateY(40px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+/* ===== Sections ===== */
+section{ padding:60px 8%; }
+h2{ border-left:5px solid #c9a227; padding-left:10px; }
+
+/* ===== Speaker Cards ===== */
+.speaker-container{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:25px;
+  margin-top:20px;
+}
+.card{
+  background:white;
+  border:1px solid #e8dfd4;
+  border-radius:10px;
+  padding:22px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.08);
+  cursor:pointer;
+  transition:0.3s;
+}
+.card:hover{ transform:translateY(-6px); }
+.speaker-name{
+  font-size:20px;
+  font-weight:bold;
+  color:#1f3a5f;
+}
+.speaker-role{
+  color:#c9a227;
+  font-weight:bold;
+  margin:6px 0 12px;
+}
+.speaker-info{
+  font-size:14px;
+  line-height:1.6;
+}
+
+/* ===== Gallery ===== */
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:18px;
+  margin-top:20px;
+}
+.gallery img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  border-radius:8px;
+  transition:0.3s;
+}
+.gallery img:hover{ transform:scale(1.05); }
+
+/* ===== Tabs ===== */
+.tabs{ display:flex; gap:15px; margin-top:20px; }
+.tab-btn{
+  padding:10px 18px;
+  border:none;
+  background:#e6ded3;
+  font-weight:bold;
+  cursor:pointer;
+  border-radius:4px;
+}
+.tab-btn.active{ background:#1f3a5f; color:white; }
+.tab-content{
+  display:none;
+  background:white;
+  padding:20px;
+  border-radius:6px;
+  border:1px solid #e6ded3;
+  margin-top:15px;
+}
+.tab-content.active{ display:block; }
+
+/* ===== Modal ===== */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.5);
+  justify-content:center;
+  align-items:center;
+  z-index:1000;
+}
+.modal-box{
+  background:white;
+  padding:25px;
+  width:340px;
+  border-radius:8px;
+  position:relative;
+}
+.close{
+  position:absolute;
+  right:10px;
+  top:8px;
+  cursor:pointer;
+}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  background:#1f3a5f;
+  color:white;
+  padding:15px 22px;
+  border-radius:6px;
+  opacity:0;
+  transform:translateY(20px);
+  transition:0.4s;
+}
+.toast.show{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>Annual Tech Summit 2026</h1>
+    <span id="welcomeMsg"></span>
+    <div>Event Begins In: <span id="countdown"></span></div>
+  </div>
+  <button class="primary-btn" onclick="openModal()">Register</button>
+</header>
+
+<section class="hero">
+  <div>
+    <h2>Welcome to the Grand Tech Conference</h2>
+    <p>Inspiring Talks • Networking • Innovation</p>
+  </div>
+</section>
+
+<section>
+<h2>🎤 Guest Speakers</h2>
+<div class="speaker-container" id="speakerContainer"></div>
+</section>
+
+<section>
+<h2>🖼 Event Gallery</h2>
+<div class="gallery">
+  <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678">
+  <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30">
+  <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2">
+  <img src="https://images.unsplash.com/photo-1540575467063-178a50c2df87">
+</div>
+</section>
+
+<section>
+<h2>📅 Event Schedule</h2>
+<div class="tabs">
+  <button class="tab-btn" onclick="openTab(0)">Day 1</button>
+  <button class="tab-btn" onclick="openTab(1)">Day 2</button>
+</div>
+<div class="tab-content" id="day1">
+  <p><b>09:00 AM</b> — Opening Ceremony</p>
+  <p><b>11:00 AM</b> — AI & Innovation</p>
+  <p><b>02:00 PM</b> — Networking Session</p>
+</div>
+<div class="tab-content" id="day2">
+  <p><b>10:00 AM</b> — Future of Web</p>
+  <p><b>01:00 PM</b> — Cybersecurity Panel</p>
+  <p><b>04:00 PM</b> — Closing Ceremony</p>
+</div>
+</section>
+
+<!-- Registration Modal -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <span class="close" onclick="closeModal()">✖</span>
+    <h3>Event Registration</h3>
+    <input type="text" id="username" placeholder="Enter your name" style="width:100%;padding:10px;margin:15px 0;">
+    <button class="primary-btn" onclick="register()">Submit</button>
+  </div>
+</div>
+
+<!-- Speaker Details Modal -->
+<div class="modal" id="speakerModal">
+  <div class="modal-box" id="speakerDetails"></div>
+</div>
+
+<div class="toast" id="toast">🎉 Registration Successful!</div>
+
+<script>
+// Speakers
+const speakers=[
+  {
+    name:"Sundar Pichai",
+    role:"CEO, Google & Alphabet",
+    topic:"AI & Global Internet Innovation",
+    exp:"Leading some of the world's largest technology platforms.",
+    bio:"Sundar Pichai oversees growth in search, AI, and cloud services worldwide."
+  },
+  {
+    name:"Satya Nadella",
+    role:"CEO, Microsoft",
+    topic:"Cloud Computing & AI Strategy",
+    exp:"Driving enterprise cloud transformation and AI integration.",
+    bio:"Under Nadella, Microsoft has become a leader in AI and productivity tools."
+  },
+  {
+    name:"Sam Altman",
+    role:"CEO, OpenAI",
+    topic:"Future of Artificial Intelligence",
+    exp:"Focused on safe and scalable AI technologies.",
+    bio:"Altman is recognized for leading advancements in generative AI systems."
+  },
+  {
+    name:"Jensen Huang",
+    role:"CEO, NVIDIA",
+    topic:"AI Hardware & Computing",
+    exp:"Pioneered GPU architecture for AI platforms.",
+    bio:"NVIDIA’s hardware powers leading AI models and data centers."
+  },
+  {
+    name:"Tim Cook",
+    role:"CEO, Apple",
+    topic:"Personal Tech & Spatial Computing",
+    exp:"Steering Apple into next-generation computing experiences.",
+    bio:"Cook leads innovation in privacy-centric AI and user-focused design."
+  },
+  {
+    name:"Demis Hassabis",
+    role:"CEO, DeepMind",
+    topic:"AI Research & Ethics",
+    exp:"At the forefront of advanced AI systems and ethical frameworks.",
+    bio:"Hassabis drives deep learning breakthroughs with real-world impact."
+  },
+  {
+    name:"Dario Amodei",
+    role:"CEO, Anthropic",
+    topic:"AI Safety & Policy",
+    exp:"Focused on building safe and reliable AI.",
+    bio:"Amodei is known for research in scalable oversight and governance."
+  },
+  {
+    name:"Ranvir Sachdeva",
+    role:"Youth Technologist & Speaker",
+    topic:"AI & Cultural Insights",
+    exp:"Young coder and keynote voice at India AI Impact Summit.",
+    bio:"Ranvir spoke on blending ancient philosophies with modern AI."
+  },
+];
+
+const container=document.getElementById("speakerContainer");
+speakers.forEach((s,i)=>{
+container.innerHTML+=`
+<div class="card" onclick="showSpeaker(${i})">
+<div class="speaker-name">${s.name}</div>
+<div class="speaker-role">${s.role}</div>
+<div class="speaker-info">
+<p><b>Topic:</b> ${s.topic}</p>
+<p><b>Experience:</b> ${s.exp}</p>
+</div>
+</div>`;
+});
+
+function showSpeaker(i){
+const s=speakers[i];
+speakerDetails.innerHTML=`
+<span class="close" onclick="closeSpeaker()">✖</span>
+<h2>${s.name}</h2>
+<p><b>${s.role}</b></p>
+<hr>
+<p><b>Topic:</b> ${s.topic}</p>
+<p><b>Experience:</b> ${s.exp}</p>
+<p>${s.bio}</p>`;
+speakerModal.style.display="flex";
+}
+function closeSpeaker(){ speakerModal.style.display="none"; }
+
+// Tabs
+const tabs=document.querySelectorAll(".tab-btn");
+const contents=document.querySelectorAll(".tab-content");
+function openTab(i){
+tabs.forEach(t=>t.classList.remove("active"));
+contents.forEach(c=>c.classList.remove("active"));
+tabs[i].classList.add("active");
+contents[i].classList.add("active");
+}
+openTab(0);
+
+// Countdown
+const eventDate=new Date("April 30, 2026 09:00:00").getTime();
+setInterval(()=>{
+const gap=eventDate-new Date().getTime();
+const d=Math.floor(gap/(1000*60*60*24));
+const h=Math.floor((gap%(1000*60*60*24))/(1000*60*60));
+const m=Math.floor((gap%(1000*60*60))/(1000*60));
+const s=Math.floor((gap%(1000*60))/1000);
+countdown.innerText=`${d}d ${h}h ${m}m ${s}s`;
+},1000);
+
+// Modal & Toast
+function openModal(){ modal.style.display="flex"; }
+function closeModal(){ modal.style.display="none"; }
+function showToast(){ toast.classList.add("show"); setTimeout(()=>toast.classList.remove("show"),3000); }
+function register(){
+const name=username.value.trim();
+if(!name) return alert("Enter name");
+welcomeMsg.innerText=`Welcome, ${name}`;
+closeModal();
+showToast();
+}
+</script>
+
+</body>
+</html>
